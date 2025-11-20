@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <title>Edit Inmate - IIMS 1.0</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+
+    <header>
+        <h1>Inmate Information Manager</h1>
+    </header>
+
+    <header>
+        <nav class="top-menu">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">⬅️ Back to Dashboard</a></li>
+                <li><a href="{{ url_for('system_description') }}">🧾 System Description</a></li>
+                {% if session.get('approved') == 2 %}
+                    <li><a href="{{ url_for('user_approval') }}">👮‍♂️ User Approval</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="form-wrapper">
+        <section class="form-container">
+            <form action="{{ url_for('edit_inmate', inmate_id=inmate.id) }}" method="post" enctype="multipart/form-data" id="edit-inmate-form">
+                <section class="form-section">
+                    <h2 class="form-title">✏️ Edit Inmate Record</h2>
+                        <input type="hidden" name="inmate_id" value="{{ inmate.id }}">
+
+                        <div class="form-group">
+                            <label>🧍‍♂️Inmate Name:</label>
+                            <div class="inline-inputs">
+                                <input type="text" name="last" value="{{ last }}" required>
+                                <input type="text" name="first" value="{{ first }}" required>
+                                <input type="text" name="initial" value="{{ initial }}">
+
+                            </div>
+                        </div>
+
+                        <div class="form-group other">
+                            <label for="age">Age:</label>
+                            <input type="number" id="age" name="age" min="18" max="120"
+                                value="{{ inmate.age }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>👭Gender:</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="gender" value="Male"
+                                    {% if inmate.gender == 'Male' %}checked{% endif %}> Male</label>
+
+                                <label><input type="radio" name="gender" value="Female"
+                                    {% if inmate.gender == 'Female' %}checked{% endif %}> Female</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nationality">🚩Nationality:</label>
+                            <select name="nationality" id="nationality" required>
+                                {% for country in nationalities %}
+                                    <option value="{{ country }}"
+                                        {% if inmate.nationality and inmate.nationality.lower() == country.lower() %}selected{% endif %}>
+                                        {{ country }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group other">
+                            <label for="security-level">👮‍♂️Security Level:</label>
+                            <input type="number" id="security_level" name="security_level"
+                                min="1" max="5"
+                                value="{{ current_security_level }}"
+                                required>
+                        </div>
+
+                        <div class="form-group other">
+                            <label for="home-address">Home Address:</label>
+                            <input type="text" id="home_address" name="home_address"
+                                value="{{ inmate.home_address }}" required>
+                        </div>
+
+                        <div class="form-group date-group">
+                            <div class="just-date">
+                                <label>Date Apprehended:</label>
+                                <input type="date" name="Apprehended" value="{{ inmate.date_apprehended }}" required>
+                            </div>
+
+                            <div class="just-date">
+                                <label>Date Added:</label>
+                                <input type="date" name="date_added" value="{{ inmate.date_added }}" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mugshot">📸 Mugshot:</label>
+                            <input type="file" id="mugshot" name="mugshot">
+                        </div>
+
+                        {% if inmate.mugshot %}
+                        <div class="current-file">
+                            <strong>Current Mugshot:</strong><br>
+                            <img src="{{ url_for('uploaded_file', filename=inmate.mugshot) }}"
+                                alt="Mugshot" style="width:150px; margin-top:5px;">
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group">
+                            <label>Marital Status:</label>
+                            <select name="marital_status" required>
+                                <option value="Single"   {% if inmate.marital_status == 'Single' %}selected{% endif %}>Single</option>
+                                <option value="Married"  {% if inmate.marital_status == 'Married' %}selected{% endif %}>Married</option>
+                                <option value="Divorced" {% if inmate.marital_status == 'Divorced' %}selected{% endif %}>Divorced</option>
+                                <option value="Widowed"  {% if inmate.marital_status == 'Widowed' %}selected{% endif %}>Widowed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Inmate Status:</label>
+                            <select name="inmate_status" required>
+                                <option value="Active"     {% if inmate.inmate_status == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Released"   {% if inmate.inmate_status == 'Released' %}selected{% endif %}>Released</option>
+                                <option value="Transferred"{% if inmate.inmate_status == 'Transferred' %}selected{% endif %}>Transferred</option>
+                                <option value="Deceased"   {% if inmate.inmate_status == 'Deceased' %}selected{% endif %}>Deceased</option>
+                            </select>
+                        </div>
+
+                        <div class="upload-section">
+                            <label for="fileInput">📁 Upload Evidence:</label>
+                            <input type="file" id="fileInput" name="fileInput">
+                        </div>
+
+                        {% if inmate.evidence_file %}
+                        <div class="current-file">
+                            <strong>Current Evidence:</strong>
+                            <a href="{{ url_for('uploaded_file', filename=inmate.evidence_file) }}"
+                            target="_blank">{{ inmate.evidence_file }}</a>
+                        </div>
+                        {% endif %}
+
+                        <div class="sub-btn">
+                            <button type="submit" class="btn-submit">💾 Save Changes</button>
+                        </div>
+                    </section>
+                </form>
+            </section>
+
+        <section class="record-preview">
+            <h3 class="form-head">📝 Case Records</h3>
+                <div id="case-records-wrapper">
+                    <form action="{{ url_for('edit_inmate', inmate_id=inmate.id) }}" method="post" enctype="multipart/form-data" id="edit-case-form">
+                        <input type="hidden" name="record_id[]" >
+
+                        <label>Case Number:</label>
+                        <input type="text" name="case_number[]"required>
+
+                        <label>Crime / Offense Name:</label>
+                        <input type="text" name="crime_description[]"required>
+
+                        <label>Address Committed:</label>
+                        <input type="text" name="address_committed[]"required>
+
+                        <label>Sentence (Years):</label>
+                        <input type="number" name="conviction_years[]" min="1" required>
+
+                        <label>Fine (₱):</label>
+                        <input type="number" name="fine[]" min="0">
+
+                        <label>Court Name / Branch:</label>
+                        <input type="text" name="court_branch[]" required>
+
+                        <label>Status:</label>
+                        <select name="status[]" required>
+                            <option value="Convicted" >Convicted</option>
+                            <option value="Ongoing Trial" >Ongoing Trial</option>
+                            <option value="Acquitted" >Acquitted</option>
+                            <option value="Appealed" >Appealed</option>
+                            <option value="Served" >Served</option>
+                        </select>
+
+                        <label>Date Added:</label>
+                        <input type="date" name="record_date[]" id="record_date" required>
+
+                        <label>Remarks / Notes:</label>
+                        <textarea name="remarks[]" placeholder="Remarks"></textarea>
+                        <hr>
+                        <div class="sub-btn" style="padding-top: 100px;">
+                            <button type="button" class="btn-submit" id="add-record-button">💾 Add Record</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        <section class="saved-records-wrapper" style="gap: 20px;">
+            <div class="saved-records" style="flex: 1; background-color: #2b2b2b; padding: 10px; border-radius: 8px;">
+                <h2 class="form-title save-rec">💾 Saved Records</h2>
+                <form action="{{ url_for('edit_inmate', inmate_id=inmate.id) }}" method="post" enctype="multipart/form-data" id="edit-record-form">
+                <div id="case-list-saved">
+                    {% if case_records|length == 0 %}
+                    <p>No records yet.</p>
+                    {% else %}
+                    {% for rec in case_records %}
+                        <div class="saved-record">
+                        <input type="hidden" name="record_id[]" value="{{ rec.id }}">
+                        <input type="hidden" name="case_number[]" value="{{ rec.case_number }}">
+                        <input type="hidden" name="crime_description[]" value="{{ rec.crime }}">
+                        <input type="hidden" name="address_committed[]" value="{{ rec.address_committed }}">
+                        <input type="hidden" name="conviction_years[]" value="{{ rec.conviction_years }}">
+                        <input type="hidden" name="fine[]" value="{{ rec.fine }}">
+                        <input type="hidden" name="court_branch[]" value="{{ rec.court_branch }}">
+                        <input type="hidden" name="status[]" value="{{ rec.status }}">
+                        <input type="hidden" name="record_date[]" value="{{ rec.record_date }}">
+                        <input type="hidden" name="remarks[]" value="{{ rec.remarks }}">
+                        <input type="hidden" name="evidence_file_saved[]" value="{{ rec.evidence_file }}">
+
+                        <strong>{{ rec.case_number }}</strong> - {{ rec.crime }} ({{ rec.status }})
+                        <div class="record-actions" style="margin-top:5px;">
+                            <button type="button" class="edit-btn" data-index="{{ loop.index0 }}">✏️ Edit</button>
+                            <button type="button" class="delete-btn" data-index="{{ loop.index0 }}">🗑️ Delete</button>
+                        </div>
+                        </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="saved-records-wrapper-second">
+            <div id="edit-case-container">
+                <p id="form-placeholder" style="font-size: 40px; text-align: center; padding-top: 80px;">EDIT RECORD</p>
+                <p class="para" id="lock">🔒</p>
+
+                <div id="edit-case-form" style="display: none;">
+                    <h3 style="text-align:center;">Edit Case Record</h3>
+                    <label>Crime / Offense:</label>
+                    <input type="text" id="edit-crime">
+                    <label>Address Committed:</label>
+                    <input type="text" id="edit-address">
+                    <label>Sentence (Years):</label>
+                    <input type="number" id="edit-years" min="0">
+                    <label>Fine (₱):</label>
+                    <input type="number" id="edit-fine" min="0">
+                    <label>Court Branch:</label>
+                    <input type="text" id="edit-court">
+                    <label>Status:</label>
+                    <select id="edit-status">
+                        <option value="Convicted">Convicted</option>
+                        <option value="Ongoing Trial">Ongoing Trial</option>
+                        <option value="Acquitted">Acquitted</option>
+                        <option value="Appealed">Appealed</option>
+                        <option value="Served">Served</option>
+                    </select>
+                    <label>Date Added:</label>
+                    <input type="date" id="edit-date">
+                    <label>Remarks / Notes:</label>
+                    <textarea id="edit-remarks"></textarea>
+                    <button type="button" id="save-edit-btn" class="btn-submit">💾 Save Changes</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="parents-info father">
+            <h2 class="form-title">👨 Father Information</h2>
+
+            <div class="form-group parents">
+                <label>Father's Name:</label>
+                <input type="text" name="father_last"  value="{{ inmate.father_last }}">
+                <input type="text" name="father_first" value="{{ inmate.father_first }}">
+                <input type="text" name="father_initial" value="{{ inmate.father_initial }}">
+            </div>
+
+            <div class="form-group">
+                <label>Father's Contact:</label>
+                <input type="text" name="father_contact" value="{{ inmate.father_contact }}">
+            </div>
+
+            <div class="form-group">
+                <label>Father's Occupation:</label>
+                <input type="text" name="father_occupation" value="{{ inmate.father_occupation }}">
+            </div>
+
+            <div class="form-group">
+                <label>Father's Origin Address:</label>
+                <input type="text" name="father_origin" value="{{ inmate.father_origin }}">
+            </div>
+
+            <div class="form-group">
+                <label>Father's Age:</label>
+                <input type="number" name="father_age" value="{{ inmate.father_age }}">
+            </div>
+
+            <div class="form-group">
+                <label>Father's Birthdate:</label>
+                <input type="date" name="father_birthdate" value="{{ inmate.father_birthdate }}">
+            </div>
+        </section>
+
+        <section class="parents-info mother">
+            <h2 class="form-title">👩 Mother Information</h2>
+
+            <div class="form-group parents">
+                <label>Mother's Name:</label>
+                <input type="text" name="mother_last" value="{{ inmate.mother_last }}">
+                <input type="text" name="mother_first" value="{{ inmate.mother_first }}">
+                <input type="text" name="mother_initial" value="{{ inmate.mother_initial }}">
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Contact:</label>
+                <input type="text" name="mother_contact" value="{{ inmate.mother_contact }}">
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Occupation:</label>
+                <input type="text" name="mother_occupation" value="{{ inmate.mother_occupation }}">
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Origin Address:</label>
+                <input type="text" name="mother_origin" value="{{ inmate.mother_origin }}">
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Age:</label>
+                <input type="number" name="mother_age" value="{{ inmate.mother_age }}">
+            </div>
+
+            <div class="form-group">
+                <label>Mother's Birthdate:</label>
+                <input type="date" name="mother_birthdate" value="{{ inmate.mother_birthdate }}">
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer class="main-footer">
+    <p style="padding-right: 80px;">This System is Confidential.</p>
+</footer>
+
+<script id="case-data" type="application/json">
+  {{ case_records | tojson | safe }}
+</script>
+
+<script src="{{ url_for('static', filename='edit.js') }}"></script>
+
+
+{% endblock %}

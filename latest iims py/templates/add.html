@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <title>Add Inmate - IIMS 1.0</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <header>
+        <h1>Inmate Information Manager</h1>
+    </header>
+    <header>
+        <nav class="top-menu">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">⬅️ Back to Dashboard</a></li>
+                <li><a href="{{ url_for('system_description') }}">🧾 System Description</a></li>
+                {% if session.get('approved') == 2 %}
+                    <li><a href="{{ url_for('user_approval') }}">👮‍♂️ User Approval</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </nav>
+        </h2>
+    </header>
+
+    <main class="form-wrapper">
+        <section class="form-container">
+            <section class="form-section">
+                <h2 class="form-title">➕ Append Inmate Record</h2>
+
+                <form action="{{ url_for('add_inmate') }}" method="post" enctype="multipart/form-data" id="add-inmate-form">
+                    <input type="hidden" name="inmate_id" id="inmate-id" value="">
+
+                    <div class="form-group">
+                        <label>🧍‍♂️Inmate Name:</label>
+                        <div class="inline-inputs">
+                            <input type="text" name="last" placeholder="Last" required>
+                            <input type="text" name="first" placeholder="First" required>
+                            <input type="text" name="initial" placeholder="Initial">
+                        </div>
+                    </div>
+
+                    <div class="form-group other">
+                        <label for="age">Age:</label>
+                        <input type="number" id="age" name="age" min="18" max="120" required placeholder="Enter Age">
+                    </div>
+
+                    <div class="form-group">
+                        <label>👭Gender:</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="gender" value="Male" required> Male</label>
+                            <label><input type="radio" name="gender" value="Female" required> Female</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nationality">🚩Nationality:</label>
+                        <select name="nationality" id="nationality" required>
+                            <option value="">--Select nationality--</option>
+                            {% for country in nationalities %}
+                                <option value="{{ country }}">{{ country }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group other">
+                        <label for="security-level">👮‍♂️Security Level:</label>
+                        <input type="number" id="security-level" name="security_level" min="1" max="5" step="1" required>
+                    </div>
+
+                    <div class="form-group other">
+                        <label for="home-address">Home Address:</label>
+                        <input type="text" id="home-address" name="home-address" required>
+                    </div>
+
+                    <div class="form-group date-group">
+                        <div class="just-date">
+                            <label for="Apprehended">Date Apprehended:</label>
+                            <input type="date" id="Apprehended" name="Apprehended" required>
+                        </div>
+                        <div class="just-date">
+                            <label for="current-date">Current Date:</label>
+                            <input type="date" id="current-date" name="current_date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mugshot">📸 Mugshot:</label>
+                            <input type="file" id="mugshot" name="mugshot" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="marital_status">Marital Status:</label>
+                            <select name="marital_status" id="marital_status" required>
+                                <option value="">--Select--</option>
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inmate_status">Inmate Status:</label>
+                            <select name="inmate_status" id="inmate_status" required>
+                                <option value="Active">Active</option>
+                                <option value="Released">Released</option>
+                                <option value="Transferred">Transferred</option>
+                                <option value="Deceased">Deceased</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="upload-section">
+                        <label for="fileInput">📁 Upload Evidence (One File Only):</label>
+                        <input type="file" id="fileInput" name="fileInput" required>
+                        <div id="preview-container"></div>
+                    </div>
+
+                    <div class ="sub-btn">
+                        <button type="submit" class="btn-submit">💾 Append</button>
+                    </div>
+                </form>
+            </section>
+        </section>
+
+    <section class="record-preview">
+        <h3 class="form-head">📝 Case Records</h3>
+
+        <div id="case-form" class="case-form" style="min-height: 850px;">
+            <form action="{{ url_for('add_inmate') }}" method="post" enctype="multipart/form-data" id="inmate-case-form">
+                <div class="form-group">
+                    <label for="case-number">Case Number:</label>
+                    <input type="text" id="case-number" name="case_number[]" placeholder="e.g. CR-2025-0148" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="crime">Crime / Offense Name:</label>
+                    <input type="text" id="crime" name="crime_description[]" placeholder="e.g. Armed Robbery" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="address-committed">Adress Committed:</label>
+                    <input type="text" id="address_committed" name="address_committed[]" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="conviction-year">Sentence (Years):</label>
+                    <input type="number" id="conviction-year" name="conviction_years[]" placeholder="e.g. 5" min="1" step="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fine-charge">💰Fine (₱):</label>
+                    <input type="number" id="fine-charge" name="fine[]" placeholder="e.g. 10000" min="0" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="court-branch">Court Name / Branch:</label>
+                    <input type="text" id="court-branch" name="court_branch[]" placeholder="e.g. RTC Branch 11, Quezon City" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Case Status:</label>
+                    <select id="status" name="status[]" required>
+                    <option value="">--Select Status--</option>
+                    <option value="Convicted">Convicted</option>
+                    <option value="Ongoing Trial">Ongoing Trial</option>
+                    <option value="Acquitted">Acquitted</option>
+                    <option value="Appealed">Appealed</option>
+                    <option value="Served">Served</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="record-date">Date Added:</label>
+                    <input type="date" id="record-date" name="record_date[]" placeholder="Date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="remarks">Remarks / Notes:</label>
+                    <textarea id="remarks" name="remarks[]" rows="3" placeholder="Additional details about the case..."></textarea>
+                </div>
+
+                <div class="btn-adjust" style="margin-top: 200px;">
+                    <button type="button" class="btn-submit" id="rec-button">💾 Save Case Record</button>
+                </div>
+            </form>
+        </div>
+        <section class="case-number">
+                <div id="case-list-current">
+                    <p id="number-rec">No records yet.</p>
+                </div>
+            </section>
+        </section>
+
+
+        <section class="saved-records-wrapper" style="gap: 20px;">
+            <div class="saved-records" style="flex: 1; background-color: #2b2b2b; padding: 10px; border-radius: 8px;">
+                <h2 class="form-title save-rec" style="padding-bottom: 15px;">💾 Saved Records</h2>
+                <div id="case-list-saved">
+                    <p id="save-num-rec">No records yet.</p>
+                </div>
+            </div>
+        </section>
+        <section class="saved-records-wrapper-second">
+            <div id="edit-case-container">
+                <p id="form-placeholder" style="font-size: 40px; text-align: center; padding-top: 80px;">EDIT RECORD</p>
+                <p class="para" id="lock">🔒</p>
+
+                <div id="edit-case-form" style="display: none;">
+                    <h4 style="text-align: center; color: white; padding-bottom: 10px;">Edit Case Record</h4>
+
+                    <label>Crime / Offense Name:</label>
+                    <input type="text" id="edit-crime">
+
+                    <label>Sentence (Years):</label>
+                    <input type="number" id="edit-years">
+
+                    <label>Date Added</label>
+                    <input type="date" id="edit-DateAdded">
+                    
+                    <label>Address Commited</label>
+                    <input type="text" id="edit-dateConvicted">
+
+                    <label>Fine (₱):</label>
+                    <input type="number" id="edit-fine">
+
+                    <label>Court Name / Branch:</label>
+                    <input type="text" id="edit-court">
+
+                    <label>Status:</label>
+                    <select id="edit-status">
+                        <option value="Convicted">Convicted</option>
+                        <option value="Ongoing Trial">Ongoing Trial</option>
+                        <option value="Acquitted">Acquitted</option>
+                        <option value="Appealed">Appealed</option>
+                        <option value="Served">Served</option>
+                    </select>
+
+                    <label>Remarks / Notes:</label>
+                    <textarea id="edit-remarks" rows="3"></textarea>
+
+                    <button id="save-edit-btn" class="btn-submit">💾 Save Changes</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="parents-info father">
+            <h2 class="form-title">👨 Father Information</h2>
+            <div class="form-group parents">
+                <label for="father-name">Father's Name:</label>
+                <input type="text" id="father-name" name="father_name" placeholder="Father's Full Name">
+                <input type="text" name="father_first" placeholder="Father First Name">
+                <input type="text" name="father_initial" placeholder="Father Initial">
+            </div>
+            <div class="form-group">
+                <label for="father-contact">Father's Contact:</label>
+                <input type="text" id="father-contact" name="father_contact">
+            </div>
+            <div class="form-group">
+                <label for="father-occupation">Father's Occupation:</label>
+                <input type="text" id="father-occupation" name="father_occupation">
+            </div>
+            <div class="form-group">
+                <label for="father-origin">Father's Origin Address:</label>
+                <input type="text" id="father-origin" name="father_origin">
+            </div>
+            <div class="form-group">
+                <label for="father-age">Father's Age:</label>
+                <input type="number" id="father-age" name="father_age">
+            </div>
+            <div class="form-group">
+                <label for="father-birthdate">Father's Date of Birth:</label>
+                <input type="date" id="father-birthdate" name="father_birthdate">
+            </div>
+        </section>
+
+        <section class="parents-info mother">
+            <h2 class="form-title">👩 Mother Information</h2>
+            <div class="form-group parents">
+                <label for="mother-name">Mother's Name:</label>
+                <input type="text" name="mother_last" placeholder="Mother Last Name">
+                <input type="text" name="mother_first" placeholder="Mother First Name">
+                <input type="text" name="mother_initial" placeholder="Mother Initial">
+            </div>
+            <div class="form-group">
+                <label for="mother-contact">Mother's Contact:</label>
+                <input type="text" id="mother-contact" name="mother_contact">
+            </div>
+            <div class="form-group">
+                <label for="mother-occupation">Mother's Occupation:</label>
+                <input type="text" id="mother-occupation" name="mother_occupation">
+            </div>
+            <div class="form-group">
+                <label for="mother-origin">Mother's Origin Address:</label>
+                <input type="text" id="mother-origin" name="mother_origin">
+            </div>
+            <div class="form-group">
+                <label for="mother-age">Mother's Age:</label>
+                <input type="number" id="mother-age" name="mother_age">
+            </div>
+            <div class="form-group">
+                <label for="mother-birthdate">Mother's Date of Birth:</label>
+                <input type="date" id="mother-birthdate" name="mother_birthdate">
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer class="main-footer">
+    <p style="padding-right: 80px;">This System is Confidential.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+{% endblock %}

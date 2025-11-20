@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>System Description - IIMS 1.0</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='system_description.css') }}">
+{% endblock %}
+
+{% block body %}
+<header>
+    <h1>Inmate Information Manager</h1>
+</header>
+<header>
+        <nav class="top-menu">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">⬅️ Back to Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<div class="content">
+    <h1>🧾 System Description</h1>
+    
+    <p>This system securely manages inmate information, user access, case records, and approval workflows. It provides an organized way to handle inmate details, legal procedures, and staff responsibilities while maintaining confidentiality and efficiency.</p>
+
+    <h2>Stakeholders</h2>
+    <div class="stakeholders">
+        <div class="stakeholder">
+            <h3>Legal Authorities</h3>
+            <p>Responsible for overseeing legal compliance and ensuring that all inmate records and case updates are processed according to the law. They approve case verdicts and monitor trial statuses.</p>
+        </div>
+        <div class="stakeholder">
+            <h3>Higher Officials</h3>
+            <p>Top management personnel who supervise the overall operations of the correctional system. They review reports, make strategic decisions, and ensure that policies are properly implemented.</p>
+        </div>
+        <div class="stakeholder">
+            <h3>Staff</h3>
+            <p>Administrative staff who handle data entry, document management, and general coordination tasks. They ensure that inmate information is accurately recorded and maintained.</p>
+        </div>
+        <div class="stakeholder">
+            <h3>Correctional Officers</h3>
+            <p>Responsible for the daily management of inmates, enforcing rules, and ensuring safety within the facility. They update records related to behavior, violations, and movements of inmates.</p>
+        </div>
+        <div class="stakeholder">
+            <h3>Admin</h3>
+            <p>System administrators who manage user accounts, access permissions, and technical maintenance. They ensure system integrity, security, and proper functioning of the IIMS platform.</p>
+        </div>
+    </div>
+
+    <h2>Case Status</h2>
+    <div class="case-statuses">
+        <div class="case-status">
+            <h3>Convicted</h3>
+            <p>The inmate has been found guilty and is serving their sentence as per the court ruling.</p>
+        </div>
+        <div class="case-status">
+            <h3>Ongoing Trial</h3>
+            <p>The inmate is currently undergoing legal proceedings and the case has not yet been resolved.</p>
+        </div>
+        <div class="case-status">
+            <h3>Acquitted</h3>
+            <p>The inmate has been found not guilty and is released from the case without any sentence.</p>
+        </div>
+        <div class="case-status">
+            <h3>Appealed</h3>
+            <p>The inmate or prosecution has filed an appeal against the court decision, and the case is under review.</p>
+        </div>
+        <div class="case-status">
+            <h3>Served</h3>
+            <p>The inmate has completed their sentence and all related obligations.</p>
+        </div>
+    </div>
+
+    <h2>System Features(Still not complete)</h2>
+    <div class="features">
+      <div class="feature">
+            <h3>Search</h3>
+            <p>Has Search to easily access or find inmate information around the system.</p>
+        </div>
+        <div class="feature">
+            <h3>Inmate Record Management</h3>
+            <p>Add, update, view, and delete inmate records with complete personal, legal, and case information.</p>
+        </div>
+        <div class="feature">
+            <h3>Case Tracking</h3>
+            <p>Monitor the status of inmate cases from ongoing trials to served sentences. Includes detailed history and case timelines.</p>
+        </div>
+        <div class="feature">
+            <h3>Role-Based Access</h3>
+            <p>Different stakeholders have access based on roles: legal authorities, staff, correctional officers, and admins. Ensures data confidentiality and security.</p>
+        </div>
+        <div class="feature">
+            <h3>Reports & Analytics</h3>
+            <p>Generate reports on inmates, cases, violations, and system activity. Helps higher officials make informed decisions.</p>
+        </div>
+        <div class="feature">
+            <h3>Audit & Approval Workflow</h3>
+            <p>Tracks changes, approvals, and updates to records. Ensures all actions are logged for accountability and transparency.</p>
+        </div>
+        <div class="feature">
+            <h3>Notifications & Alerts</h3>
+            <p>Receive reminders for case deadlines, approvals, or status changes. Keeps all stakeholders updated in real-time.</p>
+        </div>
+    </div>
+</div>
+
+<footer class="main-footer">
+    <p style="padding-right: 80px;">This System is Confidential.</p>
+</footer>
+{% endblock %}
