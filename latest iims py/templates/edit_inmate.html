@@ -197,7 +197,7 @@
             </section>
 
         <section class="saved-records-wrapper" style="gap: 20px;">
-            <div class="saved-records" style="flex: 1; background-color: #2b2b2b; padding: 10px; border-radius: 8px;">
+            <div class="saved-records" style="flex: 1; min-height: 770px; background-color: #2b2b2b; padding: 10px; border-radius: 8px;">
                 <h2 class="form-title save-rec">💾 Saved Records</h2>
                 <form action="{{ url_for('edit_inmate', inmate_id=inmate.id) }}" method="post" enctype="multipart/form-data" id="edit-record-form">
                 <div id="case-list-saved">
@@ -220,8 +220,18 @@
 
                         <strong>{{ rec.case_number }}</strong> - {{ rec.crime }} ({{ rec.status }})
                         <div class="record-actions" style="margin-top:5px;">
-                            <button type="button" class="edit-btn" data-index="{{ loop.index0 }}">✏️ Edit</button>
-                            <button type="button" class="delete-btn" data-index="{{ loop.index0 }}">🗑️ Delete</button>
+                            <button type="button" 
+                                    class="edit-btn" 
+                                    data-record-id="{{ rec.id }}" 
+                                    data-index="{{ loop.index0 }}">
+                                ✏️ Edit
+                            </button>
+                            <button type="button" 
+                                class="delete-btn" 
+                                data-index="{{ loop.index0 }}" 
+                                data-record-id="{{ rec.id }}">
+                                🗑️ Delete
+                            </button>
                         </div>
                         </div>
                     {% endfor %}
@@ -232,38 +242,50 @@
         </section>
 
         <section class="saved-records-wrapper-second">
-            <div id="edit-case-container">
-                <p id="form-placeholder" style="font-size: 40px; text-align: center; padding-top: 80px;">EDIT RECORD</p>
-                <p class="para" id="lock">🔒</p>
+            <div id="edit-case-container" style="min-height: 750px;">
+                <p id="form-placeholder">EDIT RECORD</p>
+                <p id="lock" class="para">🔒</p>
 
-                <div id="edit-case-form" style="display: none;">
-                    <h3 style="text-align:center;">Edit Case Record</h3>
-                    <label>Crime / Offense:</label>
-                    <input type="text" id="edit-crime">
-                    <label>Address Committed:</label>
-                    <input type="text" id="edit-address">
-                    <label>Sentence (Years):</label>
-                    <input type="number" id="edit-years" min="0">
-                    <label>Fine (₱):</label>
-                    <input type="number" id="edit-fine" min="0">
-                    <label>Court Branch:</label>
-                    <input type="text" id="edit-court">
-                    <label>Status:</label>
-                    <select id="edit-status">
-                        <option value="Convicted">Convicted</option>
-                        <option value="Ongoing Trial">Ongoing Trial</option>
-                        <option value="Acquitted">Acquitted</option>
-                        <option value="Appealed">Appealed</option>
-                        <option value="Served">Served</option>
-                    </select>
-                    <label>Date Added:</label>
-                    <input type="date" id="edit-date">
-                    <label>Remarks / Notes:</label>
-                    <textarea id="edit-remarks"></textarea>
-                    <button type="button" id="save-edit-btn" class="btn-submit">💾 Save Changes</button>
+                <div id="edit-case-form-wrapper" style="display: none;">
+                    <h3 style="text-align: center; color: white;">Edit Case Record</h3>
+                    <form action="{{ url_for('edit_inmate', inmate_id=inmate.id) }}" method="post" enctype="multipart/form-data" id="save-case-record-form">
+                        <input type="hidden" name="record_id" id="edit-record-id">
+                        
+                        <label for="edit-crime">Crime Description:</label>
+                        <input type="text" id="edit-crime" name="crime_description[]">
+
+                        <label for="edit-address">Address Committed:</label>
+                        <input type="text" id="edit-address" name="address_committed[]">
+
+                        <label for="edit-years">Conviction Years:</label>
+                        <input type="number" id="edit-years" name="conviction_years[]">
+
+                        <label for="edit-fine">Fine:</label>
+                        <input type="number" id="edit-fine" name="fine[]">
+
+                        <label for="edit-court">Court Branch:</label>
+                        <input type="text" id="edit-court" name="court_branch[]">
+
+                        <label for="edit-status">Status:</label>
+                        <select id="edit-status" name="status[]">
+                            <option value="Convicted">Convicted</option>
+                            <option value="Ongoing Trial">Ongoing Trial</option>
+                            <option value="Acquitted">Acquitted</option>
+                            <option value="Appealed">Appealed</option>
+                            <option value="Served">Served</option>
+                        </select>
+
+                        <label for="edit-date">Record Date:</label>
+                        <input type="date" id="edit-date" name="record_date[]">
+
+                        <label for="edit-remarks">Remarks:</label>
+                        <textarea id="edit-remarks" name="remarks[]"></textarea>
+
+                        <button type="button" id="save-edit-btn">Save Changes</button>
+                    </form>
                 </div>
             </div>
-        </section>
+        </section>  
 
         <section class="parents-info father">
             <h2 class="form-title">👨 Father Information</h2>
@@ -342,6 +364,12 @@
 <footer class="main-footer">
     <p style="padding-right: 80px;">This System is Confidential.</p>
 </footer>
+
+<div id="inmate-info" data-id="{{ inmate.id }}"></div>
+
+<script>
+    const INMATE_ID = parseInt(document.getElementById('inmate-info').dataset.id);
+</script>
 
 <script id="case-data" type="application/json">
   {{ case_records | tojson | safe }}

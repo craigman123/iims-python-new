@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, url_for, send_from_directory, flash
+from flask import Flask, render_template, request, redirect, session, url_for, send_from_directory, flash, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.utils import secure_filename
@@ -577,9 +577,12 @@ def edit_inmate(inmate_id):
                         )
                         db.session.add(new_rec)
 
-                for rid, record in existing_records.items():
-                    if rid not in received_ids:
-                        db.session.delete(record)
+                if record_ids:
+                    for rid, record in existing_records.items():
+                        if rid not in received_ids:
+                            db.session.delete(record)
+                else:
+                    print("⚠️ No record_id[] received; preserving existing records.")
 
             db.session.commit()
             flash("✅ Inmate updated successfully!", "success")
@@ -637,6 +640,91 @@ def edit_inmate(inmate_id):
         current_security_level=current_security_level
     )
 
+@app.route("/inmate/<int:inmate_id>/add_record", methods=["POST"])
+def add_inmate_record(inmate_id):
+    inmate = Inmate.query.get_or_404(inmate_id)
+
+    try:
+        crime = request.json.get("crime")
+        address = request.json.get("addressCommitted")
+        years = int(request.json.get("convictionYears") or 0)
+        fine = str(request.json.get("fine") or 0)
+        court = request.json.get("court")
+        status = request.json.get("status")
+        record_date_str = request.json.get("recordDate")
+        record_date = datetime.strptime(record_date_str, "%Y-%m-%d").date() if record_date_str else datetime.today().date()
+        remarks = request.json.get("remarks") or ""
+
+        new_rec = InmateRecord(
+            inmate_id=inmate.id,
+            crime_description=crime,
+            address_convicted=address,
+            conviction_years=years,
+            fine=fine,
+            court=court,
+            status=status,
+            date_of_record=record_date,
+            remarks=remarks
+        )
+        db.session.add(new_rec)
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "record": {
+                "id": new_rec.id,
+                "crime": new_rec.crime_description,
+                "addressCommitted": new_rec.address_convicted,
+                "convictionYears": new_rec.conviction_years,
+                "fine": new_rec.fine,
+                "court": new_rec.court,
+                "status": new_rec.status,
+                "recordDate": new_rec.date_of_record.strftime("%Y-%m-%d"),
+                "remarks": new_rec.remarks
+            }
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"success": False, "error": str(e)}), 500
+    
+@app.route("/inmate/<int:inmate_id>/delete_record/<int:record_id>", methods=["POST"])
+def delete_inmate_record(inmate_id, record_id):
+    inmate = Inmate.query.get_or_404(inmate_id)
+    record = InmateRecord.query.filter_by(id=record_id, inmate_id=inmate.id).first()
+    if not record:
+        return jsonify({"success": False, "error": "Record not found"}), 404
+    try:
+        db.session.delete(record)
+        db.session.commit()
+        return jsonify({"success": True})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"success": False, "error": str(e)}), 500
+
+    
+@app.route("/inmate/<int:inmate_id>/edit_record/<int:record_id>", methods=["PATCH"])
+def edit_inmate_record(inmate_id, record_id):
+    inmate = Inmate.query.get_or_404(inmate_id)
+    record = InmateRecord.query.filter_by(id=record_id, inmate_id=inmate.id).first()
+    if not record:
+        return jsonify({"success": False, "error": "Record not found"}), 404
+
+    data = request.json
+    try:
+        record.crime_description = data.get("crime", record.crime_description)
+        record.address_convicted = data.get("addressCommitted", record.address_convicted)
+        record.conviction_years = int(data.get("convictionYears", record.conviction_years))
+        record.fine = str(data.get("fine", record.fine))
+        record.court = data.get("court", record.court)
+        record.status = data.get("status", record.status)
+        record.date_of_record = datetime.strptime(data.get("recordDate"), "%Y-%m-%d").date() if data.get("recordDate") else record.date_of_record
+        record.remarks = data.get("remarks", record.remarks)
+
+        db.session.commit()
+        return jsonify({"success": True})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"success": False, "error": str(e)}), 500
 
 if __name__ == '__main__':
 

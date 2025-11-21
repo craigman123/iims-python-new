@@ -481,6 +481,69 @@ main aside form input[type="submit"] {
 
         /*edit.html*/
 
+#edit-case-form-wrapper {
+    display: none;   
+    background-color: #1f1f1f;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    max-width: 500px;
+    width: calc(100% - 2.5rem);
+    margin-top: 20px;
+    color: #fff;      
+    font-family: sans-serif;
+}
+
+#edit-case-form-wrapper input,
+#edit-case-form-wrapper select,
+#edit-case-form-wrapper textarea {
+    width: calc(100% - 2rem);
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background-color: #2b2b2b;
+    color: #fff;
+    font-size: 14px;
+}
+
+#edit-case-form-wrapper select{
+    width: calc(100% - 0.8rem);
+}
+
+#edit-case-form-wrapper button {
+    background-color: #4caf50;
+    color: #fff;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+#edit-case-form-wrapper button:hover {
+    background-color: #45a049;
+}
+
+#edit-case-form-wrapper label {
+    font-weight: bold;
+    margin-bottom: 4px;
+    display: block;
+}
+
+#edit-case-form-wrapper textarea {
+    min-height: 60px;
+    resize: vertical;
+}
+
+@media (max-width: 600px) {
+    #edit-case-form-wrapper {
+        max-width: 100%;
+        padding: 15px;
+    }
+}
+
 .edit-dashboard-container {
   height: auto;
 }
@@ -593,6 +656,12 @@ html, body {
     font-weight: 1000;
     cursor: pointer;
     text-align: center;
+}
+
+.header-h3 h3{
+    text-align: center;
+    font-size: 24px;
+    color: white;
 }
 
 /* ✅ Confirm button */
